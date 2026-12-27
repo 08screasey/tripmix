@@ -32,11 +32,16 @@ function Box({ title, icon, tone, children }: { title: string; icon: IconName; t
   )
 }
 
-/** Each item has to make sense read alone, without the heading or the item before it. */
-function List({ items, icon = "circle-medium", tone }: { items: string[]; icon?: IconName; tone?: Tone }) {
+/** `spoken` goes before each item for screen readers, where the heading and the icon are easy to miss. */
+function List({ items, icon = "circle-medium", tone, spoken }: { items: string[]; icon?: IconName; tone?: Tone; spoken?: string }) {
   const c = useColors()
   return items.map(item => (
-    <View key={item} style={styles.step}>
+    <View
+      key={item}
+      accessible
+      accessibilityLabel={spoken ? `${spoken} ${item[0].toLowerCase()}${item.slice(1)}` : item}
+      style={styles.step}
+    >
       {tone ? (
         <View style={[styles.badge, { backgroundColor: tone.bg }]}>
           <MaterialCommunityIcons name={icon} size={18} color={tone.fg} />
@@ -91,8 +96,9 @@ function Fold({ title, detail, children }: { title: string; detail: string; chil
  * First aid steps are paraphrased from Talk to Frank and St John Ambulance,
  * not TripSit. Check any change against the pages linked at the bottom.
  *
- * Someone may read this in a panic: one action per line, and every "do not"
- * says "Do not" itself. The calls, Do and Do not lists never collapse.
+ * Someone may read this in a panic: one action per line. In the Do not box, the
+ * heading and a cross on every line carry the meaning, not the red alone.
+ * Warnings anywhere else say "Do not" in full. The first three boxes never collapse.
  */
 export default function Help() {
   return (
@@ -142,12 +148,13 @@ export default function Help() {
         <List
           icon="close-thick"
           tone={RED}
+          spoken="Do not"
           items={[
-            "Do not leave them alone.",
-            "Do not make them vomit. They could choke.",
-            "Do not give them coffee.",
-            "Do not put them in a cold bath.",
-            "Do not shout at them or shake them.",
+            "Leave them alone",
+            "Make them vomit (they could choke)",
+            "Give them coffee",
+            "Put them in a cold bath",
+            "Shout at them or shake them",
           ]}
         />
       </Box>
