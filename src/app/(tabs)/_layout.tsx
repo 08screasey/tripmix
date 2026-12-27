@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { router, Tabs } from "expo-router"
+import type { BottomTabBarButtonProps } from "expo-router/js-tabs"
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ON_HEADER, useColors } from "@/lib/theme"
@@ -32,6 +33,28 @@ function Header() {
 /** Icon and label, with room above and below. */
 const BAR = 68
 
+/**
+ * The default tap effect is black, which can't be seen on the dark themes, and
+ * spreads past the tab, under Android's own buttons.
+ */
+function AndroidTab({ children, style, onPress, onLongPress, testID, ...rest }: BottomTabBarButtonProps) {
+  const { dark } = useColors()
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={rest["aria-label"]}
+      accessibilityState={{ selected: rest["aria-selected"] }}
+      testID={testID}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      android_ripple={{ color: dark ? "rgba(255, 255, 255, 0.24)" : "rgba(0, 0, 0, 0.14)", borderless: false }}
+      style={style}
+    >
+      {children}
+    </Pressable>
+  )
+}
+
 const icon =
   (name: keyof typeof MaterialCommunityIcons.glyphMap) =>
   ({ color, size }: { color: string | import("react-native").ColorValue; size: number }) => (
@@ -57,6 +80,7 @@ export default function TabLayout() {
           // The iPhone's home indicator already leaves space under the labels.
           paddingBottom: Platform.OS === "ios" ? Math.max(bottom, 8) : bottom + 8,
         },
+        tabBarButton: Platform.OS === "android" ? AndroidTab : undefined,
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
       }}
     >

@@ -1,7 +1,8 @@
-import { router } from "expo-router"
+import { router, useLocalSearchParams } from "expo-router"
 import { useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native"
 import { SubstanceList } from "@/components/substance-list"
+import { tagLabel } from "@/lib/format"
 import { useColors } from "@/lib/theme"
 import { useData } from "@/state/data"
 
@@ -18,10 +19,18 @@ const FILTERS = [
   "nootropic",
 ]
 
+/** `tag` and `tap` come from a tag on a fact sheet. Each tap starts the list afresh, with no old search text. */
 export default function Drugs() {
+  const { tag, tap } = useLocalSearchParams<{ tag?: string; tap?: string }>()
+  return <DrugList key={tap ?? ""} startTag={tag} />
+}
+
+function DrugList({ startTag }: { startTag?: string }) {
   const c = useColors()
   const { substances } = useData()
-  const [filter, setFilter] = useState<string>()
+  const [filter, setFilter] = useState(startTag)
+  // First, so it can be seen without scrolling, and because some tags have no button of their own.
+  const filters = startTag ? [startTag, ...FILTERS.filter(name => name !== startTag)] : FILTERS
   const items = useMemo(
     () => substances.filter(s => s.drug && (!filter || s.drug.categories.includes(filter))),
     [substances, filter]
@@ -30,12 +39,12 @@ export default function Drugs() {
   return (
     <SubstanceList
       items={items}
-      showMostUsed={!filter || filter === "common"}
-      allTitle={filter ? "All common drugs" : "All drugs"}
+      showMostUsed
+      allTitle={filter ? `All drugs tagged “${tagLabel(filter)}”` : "All drugs"}
       onPick={s => router.push({ pathname: "/drug/[id]", params: { id: s.id } })}
       header={
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.filters}>
-          {FILTERS.map(name => {
+          {filters.map(name => {
             const on = name === filter
             return (
               <Pressable
@@ -47,7 +56,7 @@ export default function Drugs() {
                 style={[styles.chip, { backgroundColor: on ? c.action : c.raised }]}
               >
                 <Text style={[styles.chipText, { color: on ? c.onAction : c.text }]}>
-                  {name[0].toUpperCase() + name.slice(1)}
+                  {tagLabel(name)}
                 </Text>
               </Pressable>
             )

@@ -15,3 +15,9 @@ export const tidy = (text: string) =>
     .split(/(https?:\S+|doi\S*)/i)
     .map((part, i) => (i % 2 ? part : part.replace(RANGE, "$1–$2").replace(UNIT, "$1\u00A0$2")))
     .join("")
+
+/** TripSit's tag as shown in the app: "habit-forming" is "Habit forming". */
+export function tagLabel(tag: string) {
+  if (tag === "ssri") return "SSRI"
+  return tag[0].toUpperCase() + tag.slice(1).replaceAll("-", " ")
+}

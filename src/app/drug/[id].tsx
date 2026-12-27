@@ -1,11 +1,11 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { router, Stack, useLocalSearchParams } from "expo-router"
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Attribution, Body, Button, Panel, Section, Title } from "@/components/ui"
 import type { Dose } from "@/data/types"
 import { ratingsFor } from "@/lib/combos"
-import { tidy } from "@/lib/format"
+import { tagLabel, tidy } from "@/lib/format"
 import { useColors, useRatings, type Rating } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
@@ -40,9 +40,17 @@ export default function DrugScreen() {
         {drug.categories.length > 0 && (
           <View style={styles.tags}>
             {drug.categories.map(tag => (
-              <View key={tag} style={[styles.tag, { borderColor: c.line }]}>
-                <Text style={{ color: c.text, fontSize: 14 }}>{tag.replace("-", " ")}</Text>
-              </View>
+              <Pressable
+                key={tag}
+                accessibilityRole="button"
+                accessibilityLabel={tagLabel(tag)}
+                accessibilityHint="Shows every drug with this tag"
+                hitSlop={4}
+                onPress={() => router.dismissTo({ pathname: "/drugs", params: { tag, tap: Date.now() } })}
+                style={({ pressed }) => [styles.tag, { backgroundColor: c.raised }, pressed && { opacity: 0.6 }]}
+              >
+                <Text style={[styles.tagText, { color: c.text }]}>{tagLabel(tag)}</Text>
+              </Pressable>
             ))}
           </View>
         )}
@@ -201,7 +209,8 @@ const styles = StyleSheet.create({
   head: { gap: 12 },
   summary: { marginTop: 4 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tag: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 4 },
+  tag: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, justifyContent: "center" },
+  tagText: { fontSize: 15, fontWeight: "600" },
   warnings: { borderWidth: 2, borderRadius: 14, padding: 16, gap: 16 },
   warning: { gap: 4 },
   bold: { fontWeight: "700" },

@@ -1,5 +1,5 @@
 import dataset from "../../assets/data/tripsit.json"
-import { tidy } from "@/lib/format"
+import { tagLabel, tidy } from "@/lib/format"
 import { MOST_USED } from "@/lib/most-used"
 import { CLEAR_RATINGS, ON_HEADER, THEMES, TRIPSIT_RATINGS } from "@/lib/theme"
 
@@ -54,4 +54,8 @@ test.each([CLEAR_RATINGS, TRIPSIT_RATINGS])("rating labels are readable on their
 test("every most used drug is in TripSit's data", () => {
   const ids = [...dataset.drugs, ...dataset.groups].map(d => d.id)
   for (const id of MOST_USED) expect(ids).toContain(id)
+})
+
+test("tags read as words", () => {
+  expect(["stimulant", "habit-forming", "ssri"].map(tagLabel)).toEqual(["Stimulant", "Habit forming", "SSRI"])
 })
