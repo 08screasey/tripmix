@@ -13,7 +13,7 @@ export function Title({ children, size = 26, style }: { children: ReactNode; siz
   return (
     <Text
       accessibilityRole="header"
-      style={[{ fontFamily: DISPLAY, fontSize: size, lineHeight: size * 1.12, color: c.text }, style]}
+      style={[{ fontFamily: DISPLAY, fontSize: size, lineHeight: Math.round(size * 1.28), color: c.text }, style]}
     >
       {children}
     </Text>
@@ -89,7 +89,7 @@ export function RatingBand({ rating, children }: { rating: Rating; children?: Re
     <View style={[styles.band, { backgroundColor: bg }]}>
       <MaterialCommunityIcons name={icon} size={30} color={fg} />
       <View style={styles.bandText}>
-        <Text style={{ fontFamily: DISPLAY, fontSize: 26, lineHeight: 29, color: fg }}>{rating}</Text>
+        <Text style={{ fontFamily: DISPLAY, fontSize: 26, lineHeight: 33, color: fg }}>{rating}</Text>
         {children && <Text style={[styles.bandPair, { color: fg }]}>{children}</Text>}
       </View>
     </View>
@@ -112,8 +112,8 @@ export function Attribution({ url = "https://tripsit.me/factsheets", label = "Tr
 const styles = StyleSheet.create({
   body: { fontSize: 17, lineHeight: 25 },
   small: { fontSize: 15, lineHeight: 21 },
-  section: { gap: 10 },
-  panel: { borderRadius: 14, padding: 16, gap: 8 },
+  section: { gap: 12 },
+  panel: { borderRadius: 14, padding: 16, gap: 10 },
   button: {
     minHeight: 52,
     borderRadius: 14,

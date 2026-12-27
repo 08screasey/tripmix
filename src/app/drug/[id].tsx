@@ -45,14 +45,13 @@ export default function DrugScreen() {
             ))}
           </View>
         )}
+        <Body style={styles.summary}>{drug.summary ?? "TripSit has no summary for this drug."}</Body>
       </View>
-
-      <Body>{drug.summary ?? "TripSit has no summary for this drug."}</Body>
 
       {drug.warnings.length > 0 && (
         <View style={[styles.warnings, { borderColor: c.text }]}>
           {drug.warnings.map(w => (
-            <View key={w.label}>
+            <View key={w.label} style={styles.warning}>
               <Title size={20}>{w.label}</Title>
               <Body>{w.text}</Body>
             </View>
@@ -113,25 +112,31 @@ export default function DrugScreen() {
 
       {drug.effects && (
         <Section title="Effects">
-          <Body>{drug.effects}</Body>
+          <Panel>
+            <Body>{drug.effects}</Body>
+          </Panel>
         </Section>
       )}
 
       {drug.facts.map(({ label, text }) => (
         <Section key={label} title={label}>
-          {text.split("|").map(line => (
-            <Body key={line}>{line.trim()}</Body>
-          ))}
+          <Panel>
+            {text.split("|").map(line => (
+              <Body key={line}>{line.trim()}</Body>
+            ))}
+          </Panel>
         </Section>
       ))}
 
       {drug.sources.length > 0 && (
         <Section title="Studies">
-          {drug.sources.map(source => (
-            <Body key={source} muted style={styles.source}>
-              {source}
-            </Body>
-          ))}
+          <Panel>
+            {drug.sources.map(source => (
+              <Body key={source} muted style={styles.source}>
+                {source}
+              </Body>
+            ))}
+          </Panel>
         </Section>
       )}
 
@@ -149,7 +154,7 @@ function RatingRow({ rating, names }: { rating: Rating; names: string[] }) {
   return (
     <View style={[styles.ratingRow, { backgroundColor: c.surface }]}>
       <View style={[styles.ratingIcon, { backgroundColor: bg }]}>
-        <MaterialCommunityIcons name={icon} size={24} color={fg} />
+        <MaterialCommunityIcons name={icon} size={28} color={fg} />
       </View>
       <View style={styles.ratingText}>
         <Title size={20}>{rating}</Title>
@@ -191,24 +196,26 @@ function DoseView({ dose }: { dose: Dose }) {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, paddingTop: 20, gap: 24 },
-  head: { gap: 8 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  page: { padding: 16, paddingTop: 24, gap: 32 },
+  head: { gap: 12 },
+  summary: { marginTop: 4 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tag: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 4 },
-  warnings: { borderWidth: 2, borderRadius: 14, padding: 16, gap: 12 },
+  warnings: { borderWidth: 2, borderRadius: 14, padding: 16, gap: 16 },
+  warning: { gap: 4 },
   bold: { fontWeight: "700" },
   fact: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
   factLabel: { width: 110 },
   factText: { flex: 1, minWidth: 160 },
   ratingRow: { borderRadius: 14, flexDirection: "row", overflow: "hidden" },
-  ratingIcon: { width: 52, alignItems: "center", paddingTop: 14 },
-  ratingText: { flex: 1, padding: 14, gap: 2 },
+  ratingIcon: { width: 56, alignItems: "center", justifyContent: "center" },
+  ratingText: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
   doseRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 8,
+    paddingTop: 10,
   },
   amount: { fontWeight: "700", fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" },
   source: { fontSize: 15, lineHeight: 21 },
