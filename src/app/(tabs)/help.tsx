@@ -193,8 +193,9 @@ export default function Help() {
           <Steps
             items={[
               "Call an ambulance.",
-              "If they are not breathing normally, start CPR straight away.",
-              "If you have naloxone, use it now. Follow the instructions in the kit. Keep CPR going.",
+              "If they are not breathing normally, start CPR straight away. Do not delay CPR to find or give naloxone.",
+              "If they are unconscious but breathing, put them in the recovery position.",
+              "If you have naloxone, use it now and follow the instructions in the kit.",
               "Tell the ambulance crew that you gave naloxone.",
               "Stay with them. Naloxone wears off quickly, so they may need another dose.",
             ]}
