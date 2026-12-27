@@ -1,9 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { useMemo, useState, type ReactElement } from "react"
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
-import { Body } from "./ui"
+import { Pressable, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
+import { Body, Title } from "./ui"
 import type { Substance } from "@/lib/combos"
-import { search } from "@/lib/search"
+import { MOST_USED } from "@/lib/most-used"
+import { search, type Match } from "@/lib/search"
 import { useColors } from "@/lib/theme"
 
 type Props = {
@@ -12,7 +13,13 @@ type Props = {
   autoFocus?: boolean
   header?: ReactElement
   bottomInset?: number
+  /** Puts the most commonly used drugs first, above the full list. */
+  showMostUsed?: boolean
+  /** Heading for the full list below them. */
+  allTitle?: string
 }
+
+type ListSection = { key: string; title?: string; detail?: string; data: Match[] }
 
 function describe({ drug }: Substance, alias?: string) {
   if (alias) return `Also called ${alias}`
@@ -24,10 +31,18 @@ function describe({ drug }: Substance, alias?: string) {
 }
 
 /** Search box plus results, shared by the drug list and the combination picker. */
-export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 0 }: Props) {
+export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 0, showMostUsed, allTitle = "All drugs" }: Props) {
   const c = useColors()
   const [text, setText] = useState("")
-  const matches = useMemo(() => search(items, text), [items, text])
+  const sections = useMemo<ListSection[]>(() => {
+    const all = search(items, text)
+    if (text.trim() || !showMostUsed) return all.length ? [{ key: "all", data: all }] : []
+    const used = MOST_USED.flatMap(id => all.find(m => m.substance.id === id) ?? [])
+    return [
+      { key: "used", title: "Most commonly used", detail: "Order from the Global Drug Survey 2021, 22 countries", data: used },
+      { key: "all", title: allTitle, data: all },
+    ].filter(s => s.data.length)
+  }, [items, text, showMostUsed, allTitle])
 
   return (
     <View style={styles.fill}>
@@ -54,8 +69,17 @@ export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 
         )}
       </View>
       {header}
-      <FlatList
-        data={matches}
+      <SectionList
+        sections={sections}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) =>
+          section.title ? (
+            <View style={[styles.heading, section.key === "all" && styles.laterHeading]}>
+              <Title size={22}>{section.title}</Title>
+              {section.detail && <Text style={[styles.detail, { color: c.muted }]}>{section.detail}</Text>}
+            </View>
+          ) : null
+        }
         keyExtractor={m => m.substance.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -103,6 +127,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   input: { flex: 1, fontSize: 18, paddingVertical: 12 },
+  heading: { paddingTop: 8, paddingBottom: 6 },
+  laterHeading: { paddingTop: 32 },
   row: { minHeight: 64, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 8 },
   name: { fontSize: 18, fontWeight: "600" },
   detail: { fontSize: 15, lineHeight: 21 },

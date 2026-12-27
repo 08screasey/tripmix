@@ -1,12 +1,12 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { router, Stack, useLocalSearchParams } from "expo-router"
-import { ScrollView, StyleSheet, Text, View } from "react-native"
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Attribution, Body, Button, Panel, Section, Title } from "@/components/ui"
 import type { Dose } from "@/data/types"
 import { ratingsFor } from "@/lib/combos"
 import { tidy } from "@/lib/format"
-import { RATINGS, useColors, type Rating } from "@/lib/theme"
+import { useColors, useRatings, type Rating } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
 
@@ -31,7 +31,7 @@ export default function DrugScreen() {
   const chosen = ids.includes(drug.id)
 
   return (
-    <ScrollView contentContainerStyle={[styles.page, { paddingBottom: bottom + 32 }]}>
+    <ScrollView contentContainerStyle={[styles.page, { paddingBottom: (Platform.OS === "ios" ? bottom : 0) + 32 }]}>
       <Stack.Screen options={{ title: drug.name }} />
 
       <View style={styles.head}>
@@ -151,9 +151,9 @@ export default function DrugScreen() {
 
 function RatingRow({ rating, names }: { rating: Rating; names: string[] }) {
   const c = useColors()
-  const { bg, fg, icon } = RATINGS[rating]
+  const { bg, fg, icon } = useRatings()[rating]
   return (
-    <View style={[styles.ratingRow, { backgroundColor: c.surface }]}>
+    <View style={[styles.ratingRow, { backgroundColor: c.surface, borderColor: c.edge }]}>
       <View style={[styles.ratingIcon, { backgroundColor: bg }]}>
         <MaterialCommunityIcons name={icon} size={28} color={fg} />
       </View>
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   fact: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
   factLabel: { width: 110 },
   factText: { flex: 1, minWidth: 160 },
-  ratingRow: { borderRadius: 14, flexDirection: "row", overflow: "hidden" },
+  ratingRow: { borderRadius: 14, borderWidth: 1, flexDirection: "row", overflow: "hidden" },
   ratingIcon: { width: 56, alignItems: "center", justifyContent: "center" },
   ratingText: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
   doseRow: {

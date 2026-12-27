@@ -1,6 +1,7 @@
 import dataset from "../../assets/data/tripsit.json"
 import { tidy } from "@/lib/format"
-import { RATINGS, THEMES } from "@/lib/theme"
+import { MOST_USED } from "@/lib/most-used"
+import { CLEAR_RATINGS, ON_HEADER, THEMES, TRIPSIT_RATINGS } from "@/lib/theme"
 
 const nbsp = (s: string) => s.replace(/_/g, "\u00A0")
 
@@ -42,8 +43,15 @@ test.each(Object.entries(THEMES))("%s theme is readable", (name, { colors: c }) 
     for (const front of [c.text, c.muted, c.link]) expect(contrast(front, back)).toBeGreaterThanOrEqual(least)
   }
   expect(contrast(c.onAction, c.action)).toBeGreaterThanOrEqual(least)
+  expect(contrast(c.text, c.raised)).toBeGreaterThanOrEqual(least)
+  expect(contrast(ON_HEADER, c.header)).toBeGreaterThanOrEqual(7)
 })
 
-test("rating labels are readable on their colours", () => {
-  for (const { bg, fg } of Object.values(RATINGS)) expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+test.each([CLEAR_RATINGS, TRIPSIT_RATINGS])("rating labels are readable on their colours", ratings => {
+  for (const { bg, fg } of Object.values(ratings)) expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+})
+
+test("every most used drug is in TripSit's data", () => {
+  const ids = [...dataset.drugs, ...dataset.groups].map(d => d.id)
+  for (const id of MOST_USED) expect(ids).toContain(id)
 })

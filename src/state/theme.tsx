@@ -1,4 +1,5 @@
 import { File, Paths } from "expo-file-system"
+import { NavigationBar } from "expo-navigation-bar"
 import * as SystemUI from "expo-system-ui"
 import { useEffect, useState, type ReactNode } from "react"
 import { Appearance } from "react-native"
@@ -40,5 +41,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void saveTheme(next)
   }
 
-  return <ThemeContext value={{ name, choose }}>{children}</ThemeContext>
+  return (
+    <ThemeContext value={{ name, choose }}>
+      <NavigationBar style={dark ? "light" : "dark"} />
+      {children}
+    </ThemeContext>
+  )
 }

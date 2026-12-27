@@ -27,8 +27,7 @@ export default function Combine() {
         <Title size={32}>Check a combination</Title>
         {chosen.length === 0 && (
           <Body muted>
-            Add two or more drugs, including medicines and alcohol, to see how TripSit rates each pair. It all works with no
-            signal.
+            Add two or more drugs, including medicines and alcohol, to see how TripSit rates each pair.
           </Body>
         )}
       </View>
@@ -36,7 +35,7 @@ export default function Combine() {
       {chosen.length > 0 && (
         <View style={styles.chosen}>
           {chosen.map(s => (
-            <View key={s.id} style={[styles.item, { backgroundColor: c.surface }]}>
+            <View key={s.id} style={[styles.item, { backgroundColor: c.surface, borderColor: c.edge }]}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityHint={s.drug ? "Opens the factsheet" : undefined}
@@ -124,7 +123,7 @@ const styles = StyleSheet.create({
   page: { padding: 16, paddingTop: 20, paddingBottom: 40, gap: 16 },
   intro: { gap: 8 },
   chosen: { gap: 8 },
-  item: { borderRadius: 14, flexDirection: "row", alignItems: "stretch" },
+  item: { borderRadius: 14, borderWidth: 1, flexDirection: "row", alignItems: "stretch" },
   itemName: { flex: 1, minHeight: 60, paddingVertical: 10, paddingLeft: 16, justifyContent: "center" },
   name: { fontSize: 19, fontWeight: "600" },
   remove: { width: 56, alignItems: "center", justifyContent: "center" },

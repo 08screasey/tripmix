@@ -30,6 +30,8 @@ export default function Drugs() {
   return (
     <SubstanceList
       items={items}
+      showMostUsed={!filter || filter === "common"}
+      allTitle={filter ? "All common drugs" : "All drugs"}
       onPick={s => router.push({ pathname: "/drug/[id]", params: { id: s.id } })}
       header={
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.filters}>

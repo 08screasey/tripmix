@@ -23,7 +23,7 @@ export function ComboCard({ combo, data }: { combo: Comparison; data: Dataset })
   const classNote = (s: Substance) => `${s.name} is covered by TripSit's ${data.chartNames[s.chartKey!]} rating.`
 
   return (
-    <View style={[styles.card, { backgroundColor: c.surface }]}>
+    <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.edge }]}>
       <RatingBand rating={pair?.status ?? "Not rated"}>{`${a.name} + ${b.name}`}</RatingBand>
       <View style={styles.content}>
         {pair ? (
@@ -66,7 +66,7 @@ export function ComboCard({ combo, data }: { combo: Comparison; data: Dataset })
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, overflow: "hidden" },
+  card: { borderRadius: 14, borderWidth: 1, overflow: "hidden" },
   content: { padding: 16, gap: 10 },
   strong: { fontWeight: "700" },
   toggle: { minHeight: 44, justifyContent: "center" },

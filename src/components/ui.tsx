@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import type { ReactNode } from "react"
 import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
-import { DISPLAY, RATINGS, useColors, type Rating } from "@/lib/theme"
+import { DISPLAY, useColors, useRatings, type Rating } from "@/lib/theme"
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: StyleProp<TextStyle> }) {
   const c = useColors()
@@ -31,7 +31,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export function Panel({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useColors()
-  return <View style={[styles.panel, { backgroundColor: c.surface }, style]}>{children}</View>
+  return <View style={[styles.panel, { backgroundColor: c.surface, borderColor: c.edge }, style]}>{children}</View>
 }
 
 export function Button({
@@ -84,7 +84,7 @@ export function WebLink({ label, url }: { label: string; url: string }) {
 }
 
 export function RatingBand({ rating, children }: { rating: Rating; children?: ReactNode }) {
-  const { bg, fg, icon } = RATINGS[rating]
+  const { bg, fg, icon } = useRatings()[rating]
   return (
     <View style={[styles.band, { backgroundColor: bg }]}>
       <MaterialCommunityIcons name={icon} size={30} color={fg} />
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   body: { fontSize: 17, lineHeight: 25 },
   small: { fontSize: 15, lineHeight: 21 },
   section: { gap: 12 },
-  panel: { borderRadius: 14, padding: 16, gap: 10 },
+  panel: { borderRadius: 14, borderWidth: 1, padding: 16, gap: 10 },
   button: {
     minHeight: 52,
     borderRadius: 14,
