@@ -59,6 +59,7 @@ function Screens() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Back", contentStyle: { backgroundColor: c.bg } }} />
       <Stack.Screen name="pick" options={{ presentation: "modal", title: "Add a drug", headerRight: () => <Cancel /> }} />
       <Stack.Screen name="drug/[id]" options={{ title: "" }} />
+      <Stack.Screen name="tag/[tag]" options={{ title: "Drugs" }} />
       <Stack.Screen name="settings" options={{ title: "Settings" }} />
     </Stack>
   )

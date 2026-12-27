@@ -46,7 +46,7 @@ export default function DrugScreen() {
                 accessibilityLabel={tagLabel(tag)}
                 accessibilityHint="Shows every drug with this tag"
                 hitSlop={4}
-                onPress={() => router.dismissTo({ pathname: "/drugs", params: { tag, tap: Date.now() } })}
+                onPress={() => router.push({ pathname: "/tag/[tag]", params: { tag } })}
                 style={({ pressed }) => [styles.tag, { backgroundColor: c.raised }, pressed && { opacity: 0.6 }]}
               >
                 <Text style={[styles.tagText, { color: c.text }]}>{tagLabel(tag)}</Text>
