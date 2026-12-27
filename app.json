@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "TripMix",
+    "slug": "tripmix",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "tripmix",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.samcreasey.tripmix",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.samcreasey.tripmix",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/images/android-foreground.png"
+      },
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      ["expo-navigation-bar", { "enforceContrast": false, "style": "light" }],
+      ["expo-splash-screen", { "backgroundColor": "#000000", "image": "./assets/images/splash.png", "imageWidth": 180 }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
