@@ -52,6 +52,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -71,6 +72,7 @@ export function WebLink({ label, url }: { label: string; url: string }) {
   return (
     <Pressable
       accessibilityRole="link"
+      accessibilityLabel={label}
       accessibilityHint="Opens in your browser and needs a connection"
       onPress={() => void Linking.openURL(url).catch(() => {})}
       style={styles.link}

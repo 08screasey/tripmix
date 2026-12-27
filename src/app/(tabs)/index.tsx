@@ -3,17 +3,19 @@ import { router } from "expo-router"
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { ComboCard } from "@/components/combo-card"
 import { Attribution, Body, Button, Title } from "@/components/ui"
-import { compareAll } from "@/lib/combos"
+import { compareAll, ratedAsClass } from "@/lib/combos"
 import { useColors } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
 
 export default function Combine() {
   const c = useColors()
-  const { data, byId } = useData()
-  const { ids, remove, clear } = useMix()
+  const { data, substances, byId } = useData()
+  const { ids, add, remove, clear } = useMix()
   const chosen = ids.flatMap(id => byId.get(id) ?? [])
   const combos = compareAll(data, chosen)
+  // Everything with its own row on TripSit's chart, as one-tap shortcuts.
+  const onChart = substances.filter(s => s.chartKey && !ratedAsClass(s) && !ids.includes(s.id))
   const warnings = chosen.flatMap(s =>
     (s.drug?.warnings ?? []).filter(w => w.label !== "Note" && w.label !== "Advice").map(w => ({ ...w, name: s.name, key: `${s.id}${w.label}` }))
   )
@@ -66,6 +68,25 @@ export default function Combine() {
         />
       )}
 
+      {chosen.length < 2 && (
+        <View style={styles.shortcuts}>
+          <Title size={22}>On TripSit&apos;s chart</Title>
+          <View style={styles.chips}>
+            {onChart.map(s => (
+              <Pressable
+                key={s.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Add ${s.name}`}
+                onPress={() => add(s.id)}
+                style={({ pressed }) => [styles.chip, { backgroundColor: c.raised, opacity: pressed ? 0.6 : 1 }]}
+              >
+                <Text style={[styles.chipText, { color: c.text }]}>{s.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+
       {combos.map(combo => (
         <ComboCard key={`${combo.a.id}|${combo.b.id}`} combo={combo} data={data} />
       ))}
@@ -108,4 +129,8 @@ const styles = StyleSheet.create({
   remove: { width: 56, alignItems: "center", justifyContent: "center" },
   warnings: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
   bold: { fontWeight: "700" },
+  shortcuts: { gap: 12, marginTop: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: "center" },
+  chipText: { fontSize: 16, fontWeight: "600" },
 })

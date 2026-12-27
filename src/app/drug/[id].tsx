@@ -171,7 +171,7 @@ function DoseView({ dose }: { dose: Dose }) {
       )}
       {dose.table?.map(({ route, rows }, i) => (
         <Panel key={i}>
-          <Title size={20}>{route ?? "Route not stated"}</Title>
+          <Title size={20}>{route?.replace(/insufflated/i, "$& (snorted)") ?? "Route not stated"}</Title>
           {rows.map(({ tier, amount }, j) => (
             <View key={j} style={[styles.doseRow, { borderColor: c.line }]}>
               <Body>{tier}</Body>

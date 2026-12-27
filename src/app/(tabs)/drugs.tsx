@@ -57,7 +57,7 @@ export default function Drugs() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexGrow: 0, marginBottom: 8 },
+  bar: { flexGrow: 0, flexShrink: 0, marginBottom: 8 },
   filters: { paddingHorizontal: 16, gap: 8 },
   chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, justifyContent: "center" },
   chipText: { fontSize: 15, fontWeight: "600" },

@@ -14,6 +14,15 @@ type Props = {
   bottomInset?: number
 }
 
+function describe({ drug }: Substance, alias?: string) {
+  if (alias) return `Also called ${alias}`
+  if (!drug) return "Drug class"
+  return drug.categories
+    .filter(name => name !== "common" && name !== "tentative")
+    .map(name => name.replace("-", " "))
+    .join(", ")
+}
+
 /** Search box plus results, shared by the drug list and the combination picker. */
 export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 0 }: Props) {
   const c = useColors()
@@ -62,17 +71,14 @@ export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 
         renderItem={({ item: { substance, alias } }) => (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={`${substance.name}, ${describe(substance, alias)}`}
             onPress={() => onPick(substance)}
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
           >
             <View style={styles.fill}>
               <Text style={[styles.name, { color: c.text }]}>{substance.name}</Text>
               <Text numberOfLines={1} style={[styles.detail, { color: c.muted }]}>
-                {alias
-                  ? `Also called ${alias}`
-                  : substance.drug
-                    ? substance.drug.categories.filter(x => x !== "common" && x !== "tentative").map(x => x.replace("-", " ")).join(", ")
-                    : "Drug class"}
+                {describe(substance, alias)}
               </Text>
             </View>
             <MaterialCommunityIcons name="chevron-right" size={22} color={c.muted} />
