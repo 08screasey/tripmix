@@ -1,65 +1,52 @@
 {
-  "name": "gatsby-starter-react-bootstrap",
+  "name": "tripmix",
+  "version": "2.0.0",
   "private": true,
-  "description": "A starter that includes and configures react-bootstrap and react-icons, along with SASS handling. ",
-  "version": "0.1.0",
-  "author": "Billy Jacoby <billyjacoby@gmail.com>",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "update-data": "tsx scripts/update-data.ts"
+  },
   "dependencies": {
-    "axios": "^0.21.0",
-    "bootstrap": "^4.3.1",
-    "gatsby": "^2.26.1",
-    "gatsby-image": "^2.0.41",
-    "gatsby-plugin-manifest": "^2.6.0",
-    "gatsby-plugin-netlify": "^2.5.0",
-    "gatsby-plugin-offline": "^3.4.0",
-    "gatsby-plugin-react-helmet": "^3.0.12",
-    "gatsby-plugin-sass": "^2.0.11",
-    "gatsby-plugin-sharp": "^2.0.35",
-    "gatsby-plugin-web-font-loader": "^1.0.4",
-    "gatsby-source-filesystem": "^2.5.0",
-    "gatsby-transformer-json": "^2.5.0",
-    "gatsby-transformer-sharp": "^2.1.18",
-    "netlify": "^4.9.0",
-    "node-sass": "^4.12.0",
-    "plugin": "^0.3.3",
-    "prop-types": "^15.7.2",
-    "react": "^16.8.6",
-    "react-bootstrap": "^1.0.0-beta.8",
-    "react-collapsible": "^2.8.1",
-    "react-dom": "^16.8.6",
-    "react-helmet": "^5.2.0",
-    "react-icons": "^3.6.1",
-    "react-spring": "^8.0.27",
-    "react-transition-group": "^4.4.1"
+    "@expo-google-fonts/barlow-condensed": "^0.4.1",
+    "@expo/vector-icons": "^15.0.2",
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
+    "expo-linking": "~58.0.18",
+    "expo-router": "~58.1.2",
+    "expo-splash-screen": "~58.0.16",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
-    "babel-jest": "^26.6.3",
-    "babel-preset-gatsby": "^0.7.0",
-    "gh-pages": "^2.0.1",
-    "identity-obj-proxy": "^3.0.0",
-    "jest": "^26.6.3",
-    "prettier": "^1.17.0",
-    "react-test-renderer": "^17.0.1"
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "~19.3.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.18",
+    "test-renderer": "^1.3.4",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
   },
-  "keywords": [
-    "gatsby"
-  ],
-  "license": "MIT",
-  "scripts": {
-    "build": "gatsby build",
-    "develop": "gatsby develop -H 0.0.0.0 -p 8000",
-    "format": "prettier --write src/**/*.{js,jsx}",
-    "start": "npm run develop",
-    "serve": "gatsby serve",
-    "test": "echo \"Write tests! -> https://gatsby.dev/unit-testing\"",
-    "deploy": "gatsby build --prefix-paths && gh-pages -d public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gatsbyjs/gatsby-starter-default"
-  },
-  "bugs": {
-    "url": "https://github.com/gatsbyjs/gatsby/issues"
-  },
-  "homepage": "https://billyjacoby.github.io/gatsby-react-bootstrap-starter/"
+  "jest": {
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    }
+  }
 }
