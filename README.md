@@ -14,9 +14,12 @@ Built with Expo, React Native and TypeScript. The original 2021 Gatsby web app i
 
 ```bash
 npm install
-npm run ios      # needs Xcode
-npm run android  # needs Android Studio
+npx expo start --go
 ```
+
+This works in Expo Go: press `i` for the iPhone simulator, `a` for Android, or scan the QR code with your phone. If another
+project is using port 8081, add `--port 8082`. To build the full app instead, use `npm run ios` (needs Xcode) or
+`npm run android` (needs Android Studio).
 
 `npm test` checks the data and ratings, and `npm run typecheck` checks the types.
 

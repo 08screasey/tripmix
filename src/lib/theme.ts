@@ -35,8 +35,8 @@ export const DISPLAY = "BarlowCondensed_700Bold"
 export type Rating = Status | "Not rated"
 
 /**
- * Hues follow TripSit's own chart. The low-risk ones are blues, not green, so
- * nothing reads as "safe". Each rating also has its own icon and its name in text.
+ * Hues follow TripSit's own chart, except Low Risk & Synergy, which is green as
+ * in the original TripMix. Each rating also has its own icon and its name in text.
  */
 export const RATINGS: Record<Rating, { bg: string; fg: string; icon: RatingIcon }> = {
   Dangerous: { bg: "#C2183A", fg: "#FFFFFF", icon: "skull-crossbones" },
@@ -45,7 +45,7 @@ export const RATINGS: Record<Rating, { bg: string; fg: string; icon: RatingIcon 
   "Not rated": { bg: "#5D6472", fg: "#FFFFFF", icon: "help" },
   "Low Risk & Decrease": { bg: "#4CC3CC", fg: "#0A1719", icon: "arrow-bottom-right" },
   "Low Risk & No Synergy": { bg: "#2C67C4", fg: "#FFFFFF", icon: "arrow-right" },
-  "Low Risk & Synergy": { bg: "#3A3FA8", fg: "#FFFFFF", icon: "arrow-top-right" },
+  "Low Risk & Synergy": { bg: "#2F7D3B", fg: "#FFFFFF", icon: "arrow-top-right" },
 }
 
 export type RatingIcon =
