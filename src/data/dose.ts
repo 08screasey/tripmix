@@ -3,8 +3,8 @@ import type { Dose, DoseRoute } from "./types"
 const ROUTE =
   "Oral|Insufflated|Smoked|Vapou?ri[sz]ed|Rectal|Plugged|Sublingual|Buccal|Intravenous|Intramuscular|Transdermal|IV|IM"
 const TIER = "Threshold|Light|Low|Common|Medium|Moderate|Strong|Heavy|Dangerous|Fatal"
-const UNIT = "(?:mg|ug|µg|μg|g|ml)"
-const NUMBER = `\\d+(?:\\.\\d+)?\\s*\\+?\\s*(?:${UNIT}\\b)?(?:'s)?\\s*\\+?`
+const UNIT = "(?:mg|ug|µg|μg|g|ml|units)"
+const NUMBER = `(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*\\+?\\s*(?:${UNIT}\\b)?(?:'s)?\\s*\\+?`
 
 const routeRe = new RegExp(`\\s*((?:${ROUTE})(?:\\s*/\\s*(?:${ROUTE}))*)\\b\\s*:?\\s*`, "iy")
 const tierRe = new RegExp(`\\s*(${TIER})\\b\\s*:?\\s*`, "iy")
@@ -81,7 +81,7 @@ const routeId = (r = "oral") => {
   if (id === "plugged") return "rectal"
   return id.startsWith("vap") ? "vapourized" : id
 }
-const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number).join("-")
+const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?|\.\d+/g) ?? []).map(Number).join("-")
 
 function disagrees(table: DoseRoute[], formatted: Formatted) {
   const written = new Map<string, Set<string>>()

@@ -1,34 +1,67 @@
-import { useColorScheme } from "react-native"
+import { createContext, use } from "react"
 import type { Status } from "@/data/types"
 
-const dark = {
-  bg: "#0B0C10",
-  surface: "#17191F",
-  raised: "#22252D",
-  line: "#343842",
-  text: "#F4F5F7",
-  muted: "#A9AFBC",
-  link: "#5FE3F0",
-  action: "#F4F5F7",
-  onAction: "#0B0C10",
-}
-const light: typeof dark = {
-  bg: "#F3F4F6",
-  surface: "#FFFFFF",
-  raised: "#E7E9EE",
-  line: "#CDD1D9",
-  text: "#14161B",
-  muted: "#565D6B",
-  link: "#006B78",
-  action: "#14161B",
-  onAction: "#FFFFFF",
+/** TripSit's own dark palette, from the stylesheet of tripsit.me. */
+const original = {
+  dark: true,
+  bg: "#0B0E1A",
+  surface: "#141930",
+  raised: "#202945",
+  line: "#364164",
+  text: "#E9ECFB",
+  muted: "#9AA3C7",
+  link: "#46D8EC",
+  action: "#46D8EC",
+  onAction: "#0B0E1A",
 }
 
-export type Colors = typeof dark
-export const useColors = (): Colors => (useColorScheme() === "light" ? light : dark)
+export type Colors = typeof original
 
-/** The header stays black in both schemes because the logo is drawn for black. */
-export const BRAND_BLACK = "#000000"
+export const THEMES = {
+  original: { label: "Original", detail: "TripSit's colours", colors: original },
+  dark: {
+    label: "High contrast dark",
+    detail: "White on black, for the night",
+    colors: {
+      dark: true,
+      bg: "#000000",
+      surface: "#17191F",
+      raised: "#2A2E38",
+      line: "#6B7282",
+      text: "#FFFFFF",
+      muted: "#C9CED8",
+      link: "#6FEBF7",
+      action: "#FFFFFF",
+      onAction: "#000000",
+    },
+  },
+  light: {
+    label: "High contrast light",
+    detail: "Black on white, for bright sun",
+    colors: {
+      dark: false,
+      bg: "#FFFFFF",
+      surface: "#EFF1F5",
+      raised: "#DEE2E9",
+      line: "#6B7282",
+      text: "#000000",
+      muted: "#3B414D",
+      link: "#00525C",
+      action: "#000000",
+      onAction: "#FFFFFF",
+    },
+  },
+} satisfies Record<string, { label: string; detail: string; colors: Colors }>
+
+export type ThemeName = keyof typeof THEMES
+export const DEFAULT_THEME: ThemeName = "original"
+
+export const ThemeContext = createContext<{ name: ThemeName; choose: (name: ThemeName) => void }>({
+  name: DEFAULT_THEME,
+  choose: () => {},
+})
+
+export const useColors = (): Colors => THEMES[use(ThemeContext).name].colors
 
 export const DISPLAY = "BarlowCondensed_700Bold"
 

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Attribution, Body, Button, Panel, Section, Title } from "@/components/ui"
 import type { Dose } from "@/data/types"
 import { ratingsFor } from "@/lib/combos"
+import { tidy } from "@/lib/format"
 import { RATINGS, useColors, type Rating } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
@@ -45,7 +46,7 @@ export default function DrugScreen() {
             ))}
           </View>
         )}
-        <Body style={styles.summary}>{drug.summary ?? "TripSit has no summary for this drug."}</Body>
+        <Body style={styles.summary}>{drug.summary ? tidy(drug.summary) : "TripSit has no summary for this drug."}</Body>
       </View>
 
       {drug.warnings.length > 0 && (
@@ -53,7 +54,7 @@ export default function DrugScreen() {
           {drug.warnings.map(w => (
             <View key={w.label} style={styles.warning}>
               <Title size={20}>{w.label}</Title>
-              <Body>{w.text}</Body>
+              <Body>{tidy(w.text)}</Body>
             </View>
           ))}
         </View>
@@ -99,7 +100,7 @@ export default function DrugScreen() {
                 </Body>
                 <View style={styles.factText}>
                   {lines.map(line => (
-                    <Body key={line}>{line}</Body>
+                    <Body key={line}>{tidy(line)}</Body>
                   ))}
                 </View>
               </View>
@@ -113,7 +114,7 @@ export default function DrugScreen() {
       {drug.effects && (
         <Section title="Effects">
           <Panel>
-            <Body>{drug.effects}</Body>
+            <Body>{tidy(drug.effects)}</Body>
           </Panel>
         </Section>
       )}
@@ -122,7 +123,7 @@ export default function DrugScreen() {
         <Section key={label} title={label}>
           <Panel>
             {text.split("|").map(line => (
-              <Body key={line}>{line.trim()}</Body>
+              <Body key={line}>{tidy(line.trim())}</Body>
             ))}
           </Panel>
         </Section>
@@ -180,17 +181,17 @@ function DoseView({ dose }: { dose: Dose }) {
           {rows.map(({ tier, amount }, j) => (
             <View key={j} style={[styles.doseRow, { borderColor: c.line }]}>
               <Body>{tier}</Body>
-              <Body style={styles.amount}>{amount}</Body>
+              <Body style={styles.amount}>{tidy(amount)}</Body>
             </View>
           ))}
         </Panel>
       ))}
       {dose.text?.map(line => (
         <Panel key={line}>
-          <Body>{line}</Body>
+          <Body>{tidy(line)}</Body>
         </Panel>
       ))}
-      {dose.notes?.map(note => <Body key={note}>{note}</Body>)}
+      {dose.notes?.map(note => <Body key={note}>{tidy(note)}</Body>)}
     </>
   )
 }

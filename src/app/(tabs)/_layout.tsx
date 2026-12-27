@@ -2,14 +2,15 @@ import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { Tabs } from "expo-router"
 import { Image, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { BRAND_BLACK, useColors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 
 function Header() {
+  const c = useColors()
   const { top } = useSafeAreaInsets()
   return (
-    <View style={[styles.header, { paddingTop: top + 8 }]}>
+    <View style={[styles.header, { paddingTop: top + 18, backgroundColor: c.bg, borderColor: c.line }]}>
       <Image
-        source={require("../../../assets/images/wordmark.png")}
+        source={c.dark ? require("../../../assets/images/wordmark.png") : require("../../../assets/images/wordmark-light.png")}
         style={styles.logo}
         resizeMode="contain"
         accessibilityLabel="TripMix"
@@ -46,6 +47,6 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  header: { backgroundColor: BRAND_BLACK, paddingHorizontal: 16, paddingBottom: 12 },
-  logo: { height: 38, width: 140 },
+  header: { paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  logo: { height: 40, width: 150 },
 })
