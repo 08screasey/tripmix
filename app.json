@@ -15,8 +15,9 @@
     "android": {
       "package": "com.samcreasey.tripmix",
       "adaptiveIcon": {
-        "backgroundColor": "#000000",
-        "foregroundImage": "./assets/images/android-foreground.png"
+        "backgroundColor": "#0B0E1A",
+        "foregroundImage": "./assets/images/android-foreground.png",
+        "monochromeImage": "./assets/images/android-monochrome.png"
       },
       "allowBackup": false
     },
@@ -25,7 +26,7 @@
       "expo-font",
       "expo-status-bar",
       ["expo-navigation-bar", { "enforceContrast": false, "style": "light" }],
-      ["expo-splash-screen", { "backgroundColor": "#000000", "image": "./assets/images/splash.png", "imageWidth": 180 }]
+      ["expo-splash-screen", { "backgroundColor": "#0B0E1A", "image": "./assets/images/splash.png", "imageWidth": 180 }]
     ],
     "experiments": { "typedRoutes": true, "reactCompiler": true }
   }
