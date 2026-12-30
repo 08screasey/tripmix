@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { router, Stack, useLocalSearchParams } from "expo-router"
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { DetectionPanel, FactRow, ListPanel, Studies } from "@/components/facts"
 import { Attribution, Body, Button, Panel, Section, Title } from "@/components/ui"
 import type { Dose } from "@/data/types"
 import { ratingsFor } from "@/lib/combos"
@@ -9,6 +10,9 @@ import { tagLabel, tidy } from "@/lib/format"
 import { useColors, useRatings, type Rating } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
+
+/** Facts that TripSit writes as a run of short items. */
+const LISTS = ["Overdose symptoms", "Adverse effects", "Side effects"]
 
 export default function DrugScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -102,16 +106,7 @@ export default function DrugScreen() {
         {drug.timing.length ? (
           <Panel>
             {drug.timing.map(({ label, lines }) => (
-              <View key={label} style={styles.fact}>
-                <Body muted style={styles.factLabel}>
-                  {label}
-                </Body>
-                <View style={styles.factText}>
-                  {lines.map(line => (
-                    <Body key={line}>{tidy(line)}</Body>
-                  ))}
-                </View>
-              </View>
+              <FactRow key={label} label={label} lines={lines} />
             ))}
           </Panel>
         ) : (
@@ -121,31 +116,29 @@ export default function DrugScreen() {
 
       {drug.effects && (
         <Section title="Effects">
-          <Panel>
-            <Body>{tidy(drug.effects)}</Body>
-          </Panel>
+          <ListPanel text={drug.effects} />
         </Section>
       )}
 
       {drug.facts.map(({ label, text }) => (
         <Section key={label} title={label}>
-          <Panel>
-            {text.split("|").map(line => (
-              <Body key={line}>{tidy(line.trim())}</Body>
-            ))}
-          </Panel>
+          {label === "Detection" ? (
+            <DetectionPanel text={text} />
+          ) : LISTS.includes(label) ? (
+            <ListPanel text={text} />
+          ) : (
+            <Panel>
+              {text.split("|").map(line => (
+                <Body key={line}>{tidy(line.trim())}</Body>
+              ))}
+            </Panel>
+          )}
         </Section>
       ))}
 
       {drug.sources.length > 0 && (
         <Section title="Studies">
-          <Panel>
-            {drug.sources.map(source => (
-              <Body key={source} muted style={styles.source}>
-                {source}
-              </Body>
-            ))}
-          </Panel>
+          <Studies sources={drug.sources} />
         </Section>
       )}
 
@@ -214,9 +207,6 @@ const styles = StyleSheet.create({
   warnings: { borderWidth: 2, borderRadius: 14, padding: 16, gap: 16 },
   warning: { gap: 4 },
   bold: { fontWeight: "700" },
-  fact: { flexDirection: "row", flexWrap: "wrap", columnGap: 12 },
-  factLabel: { width: 110 },
-  factText: { flex: 1, minWidth: 160 },
   ratingRow: { borderRadius: 14, borderWidth: 1, flexDirection: "row", overflow: "hidden" },
   ratingIcon: { width: 56, alignItems: "center", justifyContent: "center" },
   ratingText: { flex: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 4 },
@@ -228,5 +218,4 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   amount: { fontWeight: "700", fontVariant: ["tabular-nums"], flexShrink: 1, textAlign: "right" },
-  source: { fontSize: 15, lineHeight: 21 },
 })
