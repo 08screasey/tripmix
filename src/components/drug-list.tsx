@@ -2,6 +2,7 @@ import { router } from "expo-router"
 import { useMemo, useState } from "react"
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native"
 import { SubstanceList } from "./substance-list"
+import type { Substance } from "@/lib/combos"
 import { tagLabel } from "@/lib/format"
 import { useColors } from "@/lib/theme"
 import { useData } from "@/state/data"
@@ -19,25 +20,48 @@ const FILTERS = [
   "nootropic",
 ]
 
-/** The drug list with its filters. `startTag` is already selected, and comes first. */
-export function DrugList({ startTag, bottomInset }: { startTag?: string; bottomInset?: number }) {
+type Props = {
+  /** A tag that is already selected, and comes first. */
+  startTag?: string
+  bottomInset?: number
+  /** Choosing for a combination: offers classes too, and leaves out what is already chosen. */
+  picking?: { chosen: string[]; onPick: (s: Substance) => void }
+}
+
+// The survey counts benzodiazepines as one, so that row opens the drugs with this tag.
+const CLASS_TAGS: Record<string, string> = { "group:benzodiazepines": "benzodiazepine" }
+
+function open(s: Substance) {
+  if (s.drug) router.push({ pathname: "/drug/[id]", params: { id: s.id } })
+  else router.push({ pathname: "/tag/[tag]", params: { tag: CLASS_TAGS[s.id] } })
+}
+
+/** The list behind both Drugs and Add a drug: search, tags, most commonly used, then everything. */
+export function DrugList({ startTag, bottomInset, picking }: Props) {
   const c = useColors()
   const { substances } = useData()
   const [filter, setFilter] = useState(startTag)
   // First, so it can be seen without scrolling, and because some tags have no button of their own.
   const filters = startTag ? [startTag, ...FILTERS.filter(name => name !== startTag)] : FILTERS
-  const items = useMemo(
-    () => substances.filter(s => s.drug && (!filter || s.drug.categories.includes(filter))),
-    [substances, filter]
-  )
+  const chosen = picking?.chosen
+  const { drugs, classes, common } = useMemo(() => {
+    const free = substances.filter(s => !chosen?.includes(s.id))
+    const drugs = free.filter(s => s.drug && (!filter || s.drug.categories.includes(filter)))
+    // TripSit doesn't tag classes, so they only appear when the list isn't narrowed down.
+    const classes = filter ? [] : free.filter(s => !s.drug)
+    const listed = !filter || filter === "common" ? free.filter(s => s.id in CLASS_TAGS) : []
+    return { drugs, classes, common: [...drugs, ...listed] }
+  }, [substances, filter, chosen])
 
   return (
     <SubstanceList
-      items={items}
-      showMostUsed
+      drugs={drugs}
+      classes={picking ? classes : undefined}
+      common={common}
+      icon={picking ? "plus" : undefined}
       bottomInset={bottomInset}
       allTitle={filter ? `All drugs tagged “${tagLabel(filter)}”` : "All drugs"}
-      onPick={s => router.push({ pathname: "/drug/[id]", params: { id: s.id } })}
+      onPick={picking?.onPick ?? open}
       header={
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.filters}>
           {filters.map(name => {

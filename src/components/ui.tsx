@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import type { ReactNode } from "react"
-import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
+import { openLink } from "@/lib/open-link"
 import { DISPLAY, useColors, useRatings, type Rating } from "@/lib/theme"
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: StyleProp<TextStyle> }) {
@@ -73,8 +74,8 @@ export function WebLink({ label, url }: { label: string; url: string }) {
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={label}
-      accessibilityHint="Opens in your browser and needs a connection"
-      onPress={() => void Linking.openURL(url).catch(() => {})}
+      accessibilityHint="Asks before opening your browser"
+      onPress={() => openLink(url)}
       style={styles.link}
     >
       <Text style={[styles.body, styles.linkText, { color: c.link }]}>{label}</Text>

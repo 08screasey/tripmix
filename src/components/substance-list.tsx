@@ -8,13 +8,16 @@ import { search, type Match } from "@/lib/search"
 import { useColors } from "@/lib/theme"
 
 type Props = {
-  items: Substance[]
+  drugs: Substance[]
+  /** Classes such as MAOIs, for someone who doesn't know the exact drug. */
+  classes?: Substance[]
+  /** Candidates for the most commonly used section, which can include a class. */
+  common: Substance[]
   onPick: (s: Substance) => void
-  autoFocus?: boolean
   header?: ReactElement
   bottomInset?: number
-  /** Puts the most commonly used drugs first, above the full list. */
-  showMostUsed?: boolean
+  /** What tapping a row does, shown as its icon. */
+  icon?: "chevron-right" | "plus"
   /** Heading for the full list below them. */
   allTitle?: string
 }
@@ -31,18 +34,22 @@ function describe({ drug }: Substance, alias?: string) {
 }
 
 /** Search box plus results, shared by the drug list and the combination picker. */
-export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 0, showMostUsed, allTitle = "All drugs" }: Props) {
+export function SubstanceList({ drugs, classes, common, onPick, header, bottomInset = 0, icon = "chevron-right", allTitle = "All drugs" }: Props) {
   const c = useColors()
   const [text, setText] = useState("")
   const sections = useMemo<ListSection[]>(() => {
-    const all = search(items, text)
-    if (text.trim() || !showMostUsed) return all.length ? [{ key: "all", data: all }] : []
-    const used = MOST_USED.flatMap(id => all.find(m => m.substance.id === id) ?? [])
+    if (text.trim()) {
+      const found = search([...(classes ?? []), ...drugs], text)
+      return found.length ? [{ key: "found", data: found }] : []
+    }
+    const plain = (list: Substance[]) => list.map(substance => ({ substance }))
+    const used = MOST_USED.flatMap(id => common.find(s => s.id === id) ?? [])
     return [
-      { key: "used", title: "Most commonly used", detail: "Order from the Global Drug Survey 2021, 22 countries", data: used },
-      { key: "all", title: allTitle, data: all },
+      { key: "used", title: "Most commonly used", detail: "Order from the Global Drug Survey 2021, 22 countries", data: plain(used) },
+      { key: "classes", title: "Drug classes", detail: "For when you don't know the exact drug", data: plain(classes ?? []) },
+      { key: "all", title: allTitle, data: plain(drugs) },
     ].filter(s => s.data.length)
-  }, [items, text, showMostUsed, allTitle])
+  }, [drugs, classes, common, text, allTitle])
 
   return (
     <View style={styles.fill}>
@@ -51,7 +58,6 @@ export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 
         <TextInput
           value={text}
           onChangeText={setText}
-          autoFocus={autoFocus}
           autoCorrect={false}
           autoCapitalize="none"
           autoComplete="off"
@@ -74,7 +80,7 @@ export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) =>
           section.title ? (
-            <View style={[styles.heading, section.key === "all" && styles.laterHeading]}>
+            <View style={[styles.heading, section !== sections[0] && styles.laterHeading]}>
               <Title size={22}>{section.title}</Title>
               {section.detail && <Text style={[styles.detail, { color: c.muted }]}>{section.detail}</Text>}
             </View>
@@ -105,7 +111,7 @@ export function SubstanceList({ items, onPick, autoFocus, header, bottomInset = 
                 {describe(substance, alias)}
               </Text>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={22} color={c.muted} />
+            <MaterialCommunityIcons name={icon} size={22} color={c.muted} />
           </Pressable>
         )}
       />
