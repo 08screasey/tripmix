@@ -38,7 +38,7 @@ export default function About() {
 
       <Section title="Credits">
         <Body>
-          All drug and combination information comes from TripSit&apos;s drug database. TripMix is made by Sam Creasey.
+          All drug and combination information comes from TripSit&apos;s drug database.
         </Body>
         <Body muted>
           Required Notice: Copyright TripSit (https://tripsit.me). Used for noncommercial purposes under the PolyForm
