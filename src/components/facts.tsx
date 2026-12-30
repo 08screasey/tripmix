@@ -2,8 +2,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { useState } from "react"
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
 import { Body, Button, Panel } from "./ui"
-import { tidy } from "@/lib/format"
-import { readDetection, readList, readStudy } from "@/lib/lists"
+import { show, tidy } from "@/lib/format"
+import { readDetection, readList, type Study } from "@/lib/lists"
 import { openLink } from "@/lib/open-link"
 import { useColors } from "@/lib/theme"
 
@@ -16,7 +16,7 @@ export function FactRow({ label, lines }: { label: string; lines: string[] }) {
       </Body>
       <View style={styles.lines}>
         {lines.map(line => (
-          <Body key={line}>{tidy(line)}</Body>
+          <Body key={line}>{show(line)}</Body>
         ))}
       </View>
     </View>
@@ -72,7 +72,7 @@ export function DetectionPanel({ text }: { text: string }) {
           </View>
         ))
       ) : (
-        <Body>{tidy(text)}</Body>
+        <Body>{show(text)}</Body>
       )}
     </Panel>
   )
@@ -80,23 +80,15 @@ export function DetectionPanel({ text }: { text: string }) {
 
 const FIRST = 5
 
-export function Studies({ sources }: { sources: string[] }) {
+export function Studies({ studies }: { studies: Study[] }) {
   const c = useColors()
   const [all, setAll] = useState(false)
   // Within one or two of the limit, a button would save no space.
-  const shown = all || sources.length <= FIRST + 2 ? sources : sources.slice(0, FIRST)
+  const shown = all || studies.length <= FIRST + 2 ? studies : studies.slice(0, FIRST)
   return (
     <Panel style={styles.studies}>
-      {shown.map((source, i) => {
-        const { text, url, host } = readStudy(source)
+      {shown.map(({ text, url, host }, i) => {
         const line = i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line }
-        if (!url) {
-          return (
-            <View key={i} style={[styles.study, line]}>
-              <Body style={styles.studyText}>{text}</Body>
-            </View>
-          )
-        }
         return (
           <Pressable
             key={i}
@@ -118,8 +110,8 @@ export function Studies({ sources }: { sources: string[] }) {
           </Pressable>
         )
       })}
-      {shown.length < sources.length && (
-        <Button quiet label={`Show all ${sources.length} studies`} onPress={() => setAll(true)} />
+      {shown.length < studies.length && (
+        <Button quiet label={`Show all ${studies.length} studies`} onPress={() => setAll(true)} />
       )}
     </Panel>
   )

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { Body, RatingBand, WebLink } from "./ui"
 import type { Dataset } from "@/data/types"
 import { ratedAsClass, type Comparison, type Substance } from "@/lib/combos"
-import { tidy } from "@/lib/format"
+import { show } from "@/lib/format"
 import { useColors } from "@/lib/theme"
 
 function missingText({ a, b, missing }: Comparison, names: Record<string, string>) {
@@ -28,7 +28,7 @@ export function ComboCard({ combo, data }: { combo: Comparison; data: Dataset })
       <View style={styles.content}>
         {pair ? (
           <>
-            {pair.note && <Body>{tidy(pair.note)}</Body>}
+            {pair.note && <Body>{show(pair.note)}</Body>}
             <Body muted={Boolean(pair.note)}>{data.definitions[pair.status]}</Body>
             {classes.map(s => (
               <Body key={s.id} muted>
