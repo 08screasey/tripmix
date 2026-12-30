@@ -66,7 +66,7 @@ export function readDetection(text: string): Detection[] | undefined {
   return groups
 }
 
-export type Study = { text: string; url?: string; host?: string }
+export type Study = { text: string; url: string; host?: string }
 
 /** "https://www.nhs.uk/medicines" is "nhs.uk". */
 export const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]
@@ -74,12 +74,15 @@ export const hostOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").s
 // Some entries run straight on after a PubMed number.
 const URL = /https?:\/\/(?:www\.ncbi\.nlm\.nih\.gov\/pubmed\/\d+|\S+)/
 
-/** Separates a study's title from its link. */
-export function readStudy(source: string): Study {
+/** Separates a study's title from its link. Undefined when it has no link. */
+export function readStudy(source: string): Study | undefined {
   // One entry has a second one stuck to it by TripSit's bot command.
   const entry = source.split("~adddrugsource")[0]
   const url = URL.exec(entry)?.[0]
-  const text = (url ? entry.replace(url, "") : entry).replace(/^[\s-]+|\s+-?\s*$/g, "").replace(/\s-$/, "")
-  const host = url && hostOf(url)
-  return { text: text ? capital(text) : (host ?? ""), url, host: text ? host : undefined }
+  if (!url) return undefined
+  const text = entry.replace(url, "").replace(/^[\s-]+|\s+-?\s*$/g, "").replace(/\s-$/, "")
+  const host = hostOf(url)
+  return { text: text ? capital(text) : host, url, host: text ? host : undefined }
 }
+
+export const readStudies = (sources: string[]) => sources.flatMap(s => readStudy(s) ?? [])

@@ -21,7 +21,7 @@ const FILTERS = [
 ]
 
 type Props = {
-  /** A tag that is already selected, and comes first. */
+  /** A tag that is already selected. */
   startTag?: string
   bottomInset?: number
   /** Choosing for a combination: offers classes too, and leaves out what is already chosen. */
@@ -41,8 +41,11 @@ export function DrugList({ startTag, bottomInset, picking }: Props) {
   const c = useColors()
   const { substances } = useData()
   const [filter, setFilter] = useState(startTag)
-  // First, so it can be seen without scrolling, and because some tags have no button of their own.
-  const filters = startTag ? [startTag, ...FILTERS.filter(name => name !== startTag)] : FILTERS
+  // The tag someone arrived with comes first, so it can be seen without scrolling.
+  // Once they press any tag, all of them go to their usual places.
+  const [first, setFirst] = useState(startTag)
+  const known = !startTag || FILTERS.includes(startTag) ? FILTERS : [...FILTERS, startTag]
+  const filters = first ? [first, ...known.filter(name => name !== first)] : known
   const chosen = picking?.chosen
   const { drugs, classes, common } = useMemo(() => {
     const free = substances.filter(s => !chosen?.includes(s.id))
@@ -72,7 +75,10 @@ export function DrugList({ startTag, bottomInset, picking }: Props) {
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
                 hitSlop={4}
-                onPress={() => setFilter(on ? undefined : name)}
+                onPress={() => {
+                  setFilter(on ? undefined : name)
+                  setFirst(undefined)
+                }}
                 style={[styles.chip, { backgroundColor: on ? c.action : c.raised }]}
               >
                 <Text style={[styles.chipText, { color: on ? c.onAction : c.text }]}>

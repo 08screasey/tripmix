@@ -3,6 +3,8 @@ import { useMemo, useState, type ReactElement } from "react"
 import { Pressable, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
 import { Body, Title } from "./ui"
 import type { Substance } from "@/lib/combos"
+import { tagLabel } from "@/lib/format"
+import { CLASS_EXAMPLES } from "@/lib/classes"
 import { MOST_USED } from "@/lib/most-used"
 import { search, type Match } from "@/lib/search"
 import { useColors } from "@/lib/theme"
@@ -24,12 +26,13 @@ type Props = {
 
 type ListSection = { key: string; title?: string; detail?: string; data: Match[] }
 
-function describe({ drug }: Substance, alias?: string) {
+function describe({ id, drug }: Substance, alias?: string) {
   if (alias) return `Also called ${alias}`
-  if (!drug) return "Drug class"
+  if (!drug) return CLASS_EXAMPLES[id]?.join(", ") ?? ""
   return drug.categories
     .filter(name => name !== "common" && name !== "tentative")
-    .map(name => name.replace("-", " "))
+    .map(tagLabel)
+    .map((name, i) => (i === 0 || name === "SSRI" ? name : name.toLowerCase()))
     .join(", ")
 }
 
@@ -101,15 +104,17 @@ export function SubstanceList({ drugs, classes, common, onPick, header, bottomIn
         renderItem={({ item: { substance, alias } }) => (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${substance.name}, ${describe(substance, alias)}`}
+            accessibilityLabel={[substance.name, describe(substance, alias)].filter(Boolean).join(", ")}
             onPress={() => onPick(substance)}
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
           >
             <View style={styles.fill}>
               <Text style={[styles.name, { color: c.text }]}>{substance.name}</Text>
-              <Text numberOfLines={1} style={[styles.detail, { color: c.muted }]}>
-                {describe(substance, alias)}
-              </Text>
+              {describe(substance, alias) !== "" && (
+                <Text numberOfLines={1} style={[styles.detail, { color: c.muted }]}>
+                  {describe(substance, alias)}
+                </Text>
+              )}
             </View>
             <MaterialCommunityIcons name={icon} size={22} color={c.muted} />
           </Pressable>

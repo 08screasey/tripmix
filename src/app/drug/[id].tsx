@@ -6,13 +6,15 @@ import { DetectionPanel, FactRow, ListPanel, Studies } from "@/components/facts"
 import { Attribution, Body, Button, Panel, Section, Title } from "@/components/ui"
 import type { Dose } from "@/data/types"
 import { ratingsFor } from "@/lib/combos"
-import { tagLabel, tidy } from "@/lib/format"
+import { readStudies } from "@/lib/lists"
+import { show, showReaction, tagLabel, tidy } from "@/lib/format"
 import { useColors, useRatings, type Rating } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
 
 /** Facts that TripSit writes as a run of short items. */
 const LISTS = ["Overdose symptoms", "Adverse effects", "Side effects"]
+const COLOURS = ["Test kit reactions", "Marquis test"]
 
 export default function DrugScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -33,6 +35,7 @@ export default function DrugScreen() {
   const ratings = drug.chartKey ? ratingsFor(data, drug.chartKey) : undefined
   const asClass = drug.chartKey && drug.chartKey !== drug.id ? data.chartNames[drug.chartKey] : undefined
   const chosen = ids.includes(drug.id)
+  const studies = readStudies(drug.sources)
 
   return (
     <ScrollView contentContainerStyle={[styles.page, { paddingBottom: (Platform.OS === "ios" ? bottom : 0) + 32 }]}>
@@ -58,7 +61,7 @@ export default function DrugScreen() {
             ))}
           </View>
         )}
-        <Body style={styles.summary}>{drug.summary ? tidy(drug.summary) : "TripSit has no summary for this drug."}</Body>
+        <Body style={styles.summary}>{drug.summary ? show(drug.summary) : "TripSit has no summary for this drug."}</Body>
       </View>
 
       {drug.warnings.length > 0 && (
@@ -66,7 +69,7 @@ export default function DrugScreen() {
           {drug.warnings.map(w => (
             <View key={w.label} style={styles.warning}>
               <Title size={20}>{w.label}</Title>
-              <Body>{tidy(w.text)}</Body>
+              <Body>{show(w.text)}</Body>
             </View>
           ))}
         </View>
@@ -128,17 +131,17 @@ export default function DrugScreen() {
             <ListPanel text={text} />
           ) : (
             <Panel>
-              {text.split("|").map(line => (
-                <Body key={line}>{tidy(line.trim())}</Body>
+              {text.split("|").map(line => line.trim()).filter(Boolean).map(line => (
+                <Body key={line}>{COLOURS.includes(label) ? showReaction(line) : show(line)}</Body>
               ))}
             </Panel>
           )}
         </Section>
       ))}
 
-      {drug.sources.length > 0 && (
+      {studies.length > 0 && (
         <Section title="Studies">
-          <Studies sources={drug.sources} />
+          <Studies studies={studies} />
         </Section>
       )}
 
@@ -181,7 +184,7 @@ function DoseView({ dose }: { dose: Dose }) {
           <Title size={20}>{route?.replace(/insufflated/i, "$& (snorted)") ?? "Route not stated"}</Title>
           {rows.map(({ tier, amount }, j) => (
             <View key={j} style={[styles.doseRow, { borderColor: c.line }]}>
-              <Body>{tier}</Body>
+              <Body>{show(tier)}</Body>
               <Body style={styles.amount}>{tidy(amount)}</Body>
             </View>
           ))}
@@ -189,10 +192,10 @@ function DoseView({ dose }: { dose: Dose }) {
       ))}
       {dose.text?.map(line => (
         <Panel key={line}>
-          <Body>{tidy(line)}</Body>
+          <Body>{show(line)}</Body>
         </Panel>
       ))}
-      {dose.notes?.map(note => <Body key={note}>{tidy(note)}</Body>)}
+      {dose.notes?.map(note => <Body key={note}>{show(note)}</Body>)}
     </>
   )
 }

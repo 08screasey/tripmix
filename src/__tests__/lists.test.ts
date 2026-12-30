@@ -1,6 +1,7 @@
 import dataset from "../../assets/data/tripsit.json"
 import type { Dataset } from "@/data/types"
-import { readDetection, readList, readStudy } from "@/lib/lists"
+import { CLASS_EXAMPLES } from "@/lib/classes"
+import { readDetection, readList, readStudies, readStudy } from "@/lib/lists"
 
 const { drugs } = dataset as unknown as Dataset
 const get = (id: string) => drugs.find(d => d.id === id)!
@@ -54,6 +55,19 @@ test("studies split into a title and a link", () => {
     host: "ncbi.nlm.nih.gov",
   })
   expect(readStudy("https://www.ncbi.nlm.nih.gov/pubmed/10928310-Effects of")).toMatchObject({ text: "Effects of", url: "https://www.ncbi.nlm.nih.gov/pubmed/10928310" })
-  expect(readStudy("A book, page 9")).toEqual({ text: "A book, page 9", url: undefined, host: undefined })
-  for (const source of drugs.flatMap(d => d.sources)) expect(readStudy(source).text).not.toBe("")
+  expect(readStudy("A book, page 9")).toBeUndefined()
+  for (const study of drugs.flatMap(d => readStudies(d.sources))) expect(study.text).not.toBe("")
+})
+
+test("class examples are drugs that TripSit puts in that class", () => {
+  const { groups } = dataset as unknown as Dataset
+  for (const [id, names] of Object.entries(CLASS_EXAMPLES)) {
+    const key = groups.find(g => g.id === id)!.chartKey
+    for (const name of names) {
+      const drug = drugs.find(d => d.name === name)!
+      // TripSit gives MAOIs no members, but these three summaries say they are or contain one.
+      if (key === "maois") expect(drug.summary).toMatch(/MAOI/)
+      else expect(drug.chartKey).toBe(key)
+    }
+  }
 })

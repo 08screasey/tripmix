@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { ComboCard } from "@/components/combo-card"
 import { Attribution, Body, Button, Title } from "@/components/ui"
 import { compareAll, ratedAsClass } from "@/lib/combos"
-import { tidy } from "@/lib/format"
+import { show } from "@/lib/format"
 import { useColors } from "@/lib/theme"
 import { useData } from "@/state/data"
 import { MAX_MIX, useMix } from "@/state/mix"
@@ -105,7 +105,7 @@ export default function Combine() {
               <Text style={styles.bold}>
                 {w.name}, {w.label.toLowerCase()}:{" "}
               </Text>
-              {tidy(w.text)}
+              {show(w.text)}
             </Body>
           ))}
         </View>

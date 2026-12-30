@@ -1,5 +1,5 @@
 import dataset from "../../assets/data/tripsit.json"
-import { tagLabel, tidy } from "@/lib/format"
+import { show, showReaction, tagLabel, tidy } from "@/lib/format"
 import { MOST_USED } from "@/lib/most-used"
 import { CLEAR_RATINGS, ON_HEADER, THEMES, TRIPSIT_RATINGS } from "@/lib/theme"
 
@@ -59,3 +59,27 @@ test("every most used drug is in TripSit's data", () => {
 test("tags read as words", () => {
   expect(["stimulant", "habit-forming", "ssri"].map(tagLabel)).toEqual(["Stimulant", "Habit forming", "SSRI"])
 })
+
+test.each([
+  ["other stimulants, and depressants. MXE too", "Other stimulants, and depressants. MXE too"],
+  ["aMT is an MAOI", "aMT is an MAOI"],
+  ["βk-MDMA is a stimulant", "βk-MDMA is a stimulant"],
+  ["5-methoxy", "5-methoxy"],
+  ["cannabis (Can potentiate effects)", "Cannabis (can potentiate effects)"],
+  ["NOTE: about 2.25 Hours.", "Note: about 2.25 hours."],
+])("shows %s as %s", (from, to) => expect(show(from).replace(/\u00A0/g, " ")).toBe(to))
+
+test("showing text changes only its capitals", () => {
+  for (const d of dataset.drugs) {
+    for (const s of [d.summary ?? "", ...d.warnings.map(w => w.text), ...d.facts.map(f => f.text)]) {
+      expect(show(s).toLowerCase()).toBe(tidy(s).toLowerCase())
+    }
+  }
+})
+
+test.each([
+  ["Marquis: Yellow > Green/Brown.", "Marquis: Yellow > green/brown."],
+  ["Simon's Brown > Red.", "Simon's: Brown > red."],
+  ["Ehrlich's Reagent: No colour change.", "Ehrlich's Reagent: No colour change."],
+  ["Dark Green.", "Dark green."],
+])("shows the reaction %s as %s", (from, to) => expect(showReaction(from)).toBe(to))
