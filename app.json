@@ -8,12 +8,12 @@
     "scheme": "tripmix",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.samcreasey.tripmix",
+      "bundleIdentifier": "com.tripmix.app",
       "supportsTablet": true,
       "config": { "usesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.samcreasey.tripmix",
+      "package": "com.tripmix.app",
       "adaptiveIcon": {
         "backgroundColor": "#0B0E1A",
         "foregroundImage": "./assets/images/android-foreground.png",
